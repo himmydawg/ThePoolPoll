@@ -1,4 +1,5 @@
 import { GAME_LENGTH_MS, h32, sampleSeason } from '../sample';
+import { makeRealProvider } from './real';
 import type { GameRow, ScheduleProvider } from './types';
 
 /** Seeds a database with the sample season. Results appear for games that have finished in real time. */
@@ -41,6 +42,10 @@ export const licensedProvider: ScheduleProvider = {
   },
 };
 
+/** SCHEDULE_PROVIDER: "real" (default, public league feeds), "sample" or "licensed". */
 export function getProvider(): ScheduleProvider {
-  return process.env.SCHEDULE_PROVIDER === 'licensed' ? licensedProvider : sampleProvider;
+  const p = process.env.SCHEDULE_PROVIDER ?? 'real';
+  if (p === 'sample') return sampleProvider;
+  if (p === 'licensed') return licensedProvider;
+  return makeRealProvider();
 }

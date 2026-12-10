@@ -26,7 +26,7 @@ With no environment variables set, the app runs in **demo mode**: a sample seaso
    curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/sync
    ```
 
-   With `SCHEDULE_PROVIDER=sample` this loads the sample season. Results fill in as games finish in real time.
+   By default this loads the **real** schedules, results and team logos for each league's current season (or the next one once it ends). Set `SCHEDULE_PROVIDER=sample` to load the sample season instead. Use a fresh database when you switch between them, because team and game ids differ.
 
 ## How the rules are enforced
 
@@ -38,7 +38,15 @@ The database enforces the rules, not the browser (see the migration):
 
 ## Schedules, results and logos
 
-`src/lib/providers` has a `ScheduleProvider` interface. The `sample` provider seeds the sample season. For launch, wire `licensedProvider` to a licensed sports data feed for official schedules, live results and team logos, then set `SCHEDULE_PROVIDER=licensed`. Each team has a `logo_url`. When it's set, the matchup shows the official logo. Until it loads, the team's colour badge shows instead.
+`src/lib/providers` has a `ScheduleProvider` interface:
+
+- `real` (default): NFL, NBA and NHL from ESPN's public scoreboard feed, and MLB from MLB's public Stats API. It loads full regular-season schedules, final scores, team colours and logo URLs. Each league's lock time is its first regular-season game.
+- `sample`: the generated sample season.
+- `licensed`: a stub to fill in with a commercial data provider.
+
+The public feeds aren't licensed data products. Before a public launch, check their terms and the leagues' rules on logo use, or move to a licensed feed (only `real.ts` / `licensedProvider` change). When a team's `logo_url` loads, the matchup shows the logo. Otherwise it shows the team's colour badge.
+
+To check the feeds from your machine, run `LIVE_FEEDS=1 npx vitest run src/lib/providers/real.live.test.ts`.
 
 `vercel.json` runs the sync once a day on Vercel (Hobby plan limit). Run it more often on a paid plan or another scheduler once live results matter.
 
