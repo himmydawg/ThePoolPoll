@@ -7,6 +7,10 @@ export interface Backend {
   /** Current time. In demo mode the person can move it with the demo clock. */
   now: number;
   setNow?: (t: number) => void;
+  /** Demo clock range and shortcuts. */
+  clock?: { min: number; max: number; presets: [string, number][] };
+  /** Where demo mode's season came from. */
+  source?: 'real' | 'sample';
   leagues: League[];
   teams: Record<string, Team>;
   /** Sorted by start time. */

@@ -53,7 +53,7 @@ describe('sample season', () => {
 
   it('gives sample players realistic accuracy', () => {
     const { games } = sampleSeason();
-    for (const p of samplePlayers().slice(0, 5)) {
+    for (const p of samplePlayers(games).slice(0, 5)) {
       const acc = games.filter((x) => p.picks[x.id] === x.result).length / games.length;
       expect(acc).toBeGreaterThan(0.48);
       expect(acc).toBeLessThan(0.66);

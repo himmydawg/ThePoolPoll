@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBackend, type Backend } from '@/lib/backend';
 import { bulkChanges, gradedCounts, isLocked, rank, type BulkKind } from '@/lib/scoring';
-import { dayNumber, etDay, fmtDate, fmtTime } from '@/lib/time';
+import { etDay, fmtDate, fmtTime } from '@/lib/time';
 import type { Game, LeagueId, Picks, Side } from '@/lib/types';
 import { LEAGUE_IDS } from '@/lib/types';
 import { TeamMark, isLight } from './TeamMark';
@@ -79,15 +79,17 @@ function Shell({ b, children }: { b: Backend; children: React.ReactNode }) {
           {b.ready && <MeBox b={b} />}
         </div>
       </header>
-      {b.ready && b.setNow && <DemoClock b={b} />}
+      {b.ready && b.clock && <DemoClock b={b} />}
       <main className="band">
         <div className="wrap">{children}</div>
       </main>
       <footer className="band">
         <div className="wrap">
-          {b.mode === 'demo'
-            ? 'Demo mode: sample schedules, simulated results and 30 sample players. Connect Supabase to run the real pool.'
-            : 'Free to play. Team badges show until official logos load from the data feed.'}
+          {b.mode === 'live'
+            ? 'Free to play. Schedules, results and logos come from the league feeds.'
+            : b.source === 'real'
+              ? 'Demo mode: real schedules, results and logos, with 30 sample players and picks saved in this browser. Connect Supabase to run the shared pool.'
+              : 'Demo mode: the league feeds couldn’t be reached, so this is a sample season with 30 sample players.'}
         </div>
       </footer>
     </>
@@ -194,31 +196,17 @@ function MeBox({ b }: { b: Backend }) {
 }
 
 function DemoClock({ b }: { b: Backend }) {
-  const min = dayNumber('2027-03-01') * 864e5 + 17 * 36e5;
-  const max = dayNumber('2028-04-20') * 864e5 + 17 * 36e5;
-  const presets: [string, string][] = [
-    ['Preseason', '2027-03-01'],
-    ['Jul 4', '2027-07-04'],
-    ['Dec 1', '2027-12-01'],
-    ['Season over', '2028-04-20'],
-  ];
+  if (!b.clock) return null;
+  const { min, max, presets } = b.clock;
   return (
     <div className="clock band">
       <div className="wrap">
         <small>Demo clock</small>
         <strong>{fmtDate(b.now, { year: 'numeric' })}</strong>
-        <input
-          type="range"
-          aria-label="Demo clock date"
-          min={min}
-          max={max}
-          step={864e5}
-          value={b.now}
-          onChange={(e) => b.setNow?.(Number(e.target.value))}
-        />
+        <input type="range" aria-label="Demo clock date" min={min} max={max} step={36e5} value={b.now} onChange={(e) => b.setNow?.(Number(e.target.value))} />
         <div className="pre">
-          {presets.map(([l, d]) => (
-            <button key={l} onClick={() => b.setNow?.(dayNumber(d) * 864e5 + 17 * 36e5)}>
+          {presets.map(([l, t]) => (
+            <button key={l} onClick={() => b.setNow?.(t)}>
               {l}
             </button>
           ))}

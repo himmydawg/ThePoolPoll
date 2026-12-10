@@ -9,7 +9,9 @@ npm install
 npm run dev
 ```
 
-With no environment variables set, the app runs in **demo mode**: a sample season, 30 sample players, picks saved in your browser, and a demo clock to move through the season and watch picks lock and results come in.
+With no environment variables set, the app runs in **demo mode**. It loads the real schedules, results and team logos (from `/api/season`, cached for an hour), fills the pool with 30 sample players, saves your picks in your browser, and gives you a demo clock: rewind to before a season, make picks, then jump to today to see how you'd have done. If the feeds can't be reached, it falls back to a generated sample season.
+
+To put demo mode on the web, import the repo into Vercel. It needs no environment variables.
 
 ## Connect the real pool (Supabase)
 

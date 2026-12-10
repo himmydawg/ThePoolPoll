@@ -114,20 +114,23 @@ export interface SamplePlayer {
   picks: Picks;
 }
 
-let players: SamplePlayer[] | null = null;
+const hashStr = (str: string) => {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 2654435761);
+  return h >>> 0;
+};
 
-/** Thirty simulated players of varying skill who picked every game. */
-export function samplePlayers(): SamplePlayer[] {
-  if (players) return players;
-  const { games } = sampleSeason();
-  players = SAMPLE_NAMES.map((handle, r) => {
+/** Thirty simulated players of varying skill who picked every game in the list. */
+export function samplePlayers(games: Pick<Game, 'id' | 'home' | 'away'>[] = sampleSeason().games): SamplePlayer[] {
+  const strength = (team: string) => (h32(hashStr(team), 7) - 0.5) * 1.6;
+  return SAMPLE_NAMES.map((handle, r) => {
     const skill = 0.2 + h32(r, 77) * 1.2;
     const picks: Picks = {};
     games.forEach((g, gi) => {
-      const v = g.edge * skill + (h32(r, gi, 5) - 0.5) * 3.2;
+      const edge = 'edge' in g && typeof g.edge === 'number' ? g.edge : strength(g.home) - strength(g.away) + 0.2;
+      const v = edge * skill + (h32(r, gi, 5) - 0.5) * 3.2;
       picks[g.id] = v > 0 ? 'H' : 'A';
     });
     return { id: `sample-${r}`, handle, picks };
   });
-  return players;
 }
